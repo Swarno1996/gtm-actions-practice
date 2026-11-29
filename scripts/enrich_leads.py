@@ -31,6 +31,10 @@ from common import (
 
 REQUIRED_FIELDS = ["name", "work_email", "company_website"]
 
+# The ideal customer, in words, for the optional LLM second opinion. Override with ICP_DESCRIPTION.
+DEFAULT_ICP = ("Ideal customer: industrial manufacturing, retail, FMCG or energy; 1000+ employees; "
+               "headquartered in Germany, Austria or Switzerland.")
+
 # Keyword lists for the rule based score. Tune these after your first runs.
 DACH_SIGNALS = ["impressum", "datenschutz", "agb", "gmbh", "aktiengesellschaft"]
 INDUSTRY_SIGNALS = [
@@ -119,10 +123,7 @@ def llm_score(company, text):
 
         client = anthropic.Anthropic()
         prompt = (
-            "You score B2B leads for Sharpist, a Berlin company selling leadership "
-            "coaching to large enterprises. Ideal customer: industrial manufacturing, "
-            "retail, FMCG or energy; 1000+ employees; headquartered in Germany, Austria "
-            "or Switzerland.\n\n"
+            f"You score B2B leads. {os.environ.get('ICP_DESCRIPTION') or DEFAULT_ICP}\n\n"
             f"Lead: {company}\nHomepage text (truncated):\n{text[:2500]}\n\n"
             'Reply with JSON only, no prose: {"score": <integer 0 to 5>, "reason": "<one sentence>"}'
         )
