@@ -7,6 +7,7 @@ prints it, and opens a GitHub issue when running in Actions.
 Run locally with:  python scripts/daily_digest.py
 """
 
+import os
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -63,7 +64,10 @@ def main():
     print(markdown)
     print(f"\nWritten to {report_path}")
     step_summary(markdown)
-    notify(f"Daily digest {now:%Y-%m-%d}: {status}", markdown)
+    # Alert on silence, stay quiet when healthy: a daily "all good" issue trains people to ignore the channel.
+    # Set NOTIFY_HEALTHY=true to also open an issue on healthy days.
+    if status.startswith("ALERT") or os.environ.get("NOTIFY_HEALTHY", "").lower() == "true":
+        notify(f"Daily digest {now:%Y-%m-%d}: {status}", markdown)
 
 
 if __name__ == "__main__":
